@@ -1,6 +1,8 @@
+import type { ApiError, CreatedUser, TokenResult } from '../framework/types/bookstore.ts'
+
 describe('User creation', () => {
-  let userId
-  let token
+  let userId: string
+  let token: string | null
 
   test('User created successfully', async () => {
     const response = await fetch('https://bookstore.demoqa.com/Account/v1/User', {
@@ -13,7 +15,7 @@ describe('User creation', () => {
         password: 'Ritika#1'
       })
     })
-    const data = await response.json()
+    const data: CreatedUser = await response.json()
     expect(response.status).toBe(201)
     expect(data.username).toBe('RitikaTest')
     expect(data.userID).not.toBeNull()
@@ -32,7 +34,7 @@ describe('User creation', () => {
         password: 'Ritika#1'
       })
     })
-    const data = await response.json()
+    const data: ApiError = await response.json()
     expect(response.status).toBe(406)
     expect(data.code).toBe('1204')
     expect(data.message).toBe('User exists!')
@@ -49,7 +51,7 @@ describe('User creation', () => {
         password: 'Incorrectpassword'
       })
     })
-    const data = await response.json()
+    const data: ApiError = await response.json()
     expect(response.status).toBe(400)
     expect(data.code).toBe('1300')
     expect(data.message).toBe(
@@ -69,7 +71,7 @@ describe('User creation', () => {
         password: 'Incorrectpassword'
       })
     })
-    const data = await response.json()
+    const data: ApiError = await response.json()
     expect(response.status).toBe(400)
     expect(data.code).toBe('0')
     expect(data.message).toBe('string')
@@ -87,7 +89,7 @@ describe('User creation', () => {
       })
     })
     expect(response.status).toBe(200)
-    const data = await response.json()
+    const data: TokenResult = await response.json()
     expect(data.token).not.toBeNull()
     expect(data.expires).not.toBeNull()
     expect(data.status).toBe('Success')

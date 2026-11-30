@@ -1,4 +1,7 @@
-import { config } from '../config/config.js'
+import { config } from '../config/config.ts'
+import type { ApiError, Book, BookCollection, Isbn } from '../types/bookstore.ts'
+
+type UserBookRequest = { userId: string; token: string | null }
 
 export const bookService = {
   async getAllBooks() {
@@ -8,11 +11,11 @@ export const bookService = {
         'Content-Type': 'application/json'
       }
     })
-    const data = await response.json()
+    const data: BookCollection<Book> | ApiError = await response.json()
     return { status: response.status, data }
   },
 
-  async addBookToUser({ userId, isbns, token }) {
+  async addBookToUser({ userId, isbns, token }: UserBookRequest & { isbns: Isbn[] }) {
     const response = await fetch(`${config.baseUrl}/BookStore/v1/Books`, {
       method: 'POST',
       headers: {
@@ -21,11 +24,11 @@ export const bookService = {
       },
       body: JSON.stringify({ userId, collectionOfIsbns: isbns })
     })
-    const data = await response.json()
+    const data: BookCollection<Isbn> | ApiError = await response.json()
     return { status: response.status, data }
   },
 
-  async updateBookForUser({ userId, isbn, newIsbn, token }) {
+  async updateBookForUser({ userId, isbn, newIsbn, token }: UserBookRequest & Isbn & { newIsbn: string }) {
     const response = await fetch(`${config.baseUrl}/BookStore/v1/Books/${isbn}`, {
       method: 'PUT',
       headers: {
@@ -34,22 +37,22 @@ export const bookService = {
       },
       body: JSON.stringify({ userId, isbn: newIsbn })
     })
-    const data = await response.json()
+    const data: BookCollection<Book> | ApiError = await response.json()
     return { status: response.status, data }
   },
 
-  async getBookInfo({ isbn }) {
+  async getBookInfo({ isbn }: Isbn) {
     const response = await fetch(`${config.baseUrl}/BookStore/v1/Book?ISBN=${isbn}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'
       }
     })
-    const data = await response.json()
+    const data: Book | ApiError = await response.json()
     return { status: response.status, data }
   },
 
-  async deleteBookFromUser({ userId, isbn, token }) {
+  async deleteBookFromUser({ userId, isbn, token }: UserBookRequest & Isbn) {
     const response = await fetch(`${config.baseUrl}/BookStore/v1/Book`, {
       method: 'DELETE',
       headers: {
@@ -62,7 +65,7 @@ export const bookService = {
       return { status: response.status, data: {} }
     }
 
-    const data = await response.json()
+    const data: Record<string, never> | ApiError = await response.json()
     return { status: response.status, data }
   }
 }

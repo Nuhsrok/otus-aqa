@@ -1,12 +1,9 @@
-function greet(name) {
+function greet(name: string): string {
   return `Hello, ${name}!`
 }
 console.log(greet('World'))
 
-
-
-const book = {}
-
+const book: { title?: string; author?: string } = {}
 
 book.title = 'JavaScript Basics'
 book.author = 'unknown'
